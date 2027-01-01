@@ -509,12 +509,23 @@ function bindEvents() {
   });
 }
 
+function registerServiceWorker() {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {
+        // Ignore registration errors in unsupported environments
+      });
+    });
+  }
+}
+
 function init() {
   loadLocalState();
   bindEvents();
   renderAll();
   focusIncome();
   syncFromServer(false);
+  registerServiceWorker();
 }
 
 init();
