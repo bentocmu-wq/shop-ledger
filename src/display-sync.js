@@ -9,6 +9,7 @@
 
 export const DISPLAY_CHANNEL_NAME = 'shop_ledger_customer_display_v1';
 export const DISPLAY_STATE_KEY = 'shop_ledger_display_state_v1';
+export const DISPLAY_REFRESH_KEY = 'shop_ledger_display_refresh_v1';
 
 export function buildDisplayState(input = {}) {
   const mode = input.mode === 'qr' || input.mode === 'cash' || input.mode === 'paid' ? input.mode : 'idle';
@@ -61,6 +62,23 @@ export function createDisplayPublisher() {
       }
       return state;
     },
+    requestRefresh() {
+      const ts = Date.now();
+      const msg = { command: 'refresh', ts };
+      try {
+        localStorage.setItem(DISPLAY_REFRESH_KEY, String(ts));
+      } catch {
+        // ignore storage errors
+      }
+      if (channel) {
+        try {
+          channel.postMessage(msg);
+        } catch {
+          // ignore channel errors
+        }
+      }
+      return ts;
+    },
     close() {
       if (channel) {
         try {
@@ -84,12 +102,23 @@ export function readLastDisplayState() {
   }
 }
 
-export function subscribeDisplayState(onState) {
+export function subscribeDisplayState(onState, { onRefresh } = {}) {
   let channel = null;
   let lastTs = 0;
+  const loadedAt = Date.now();
+
+  const triggerRefresh = (ts) => {
+    if (typeof onRefresh !== 'function') return;
+    if (Number.isFinite(Number(ts)) && Number(ts) <= loadedAt) return;
+    onRefresh();
+  };
 
   const deliver = (raw) => {
     if (!raw) return;
+    if (raw.command === 'refresh') {
+      triggerRefresh(raw.ts);
+      return;
+    }
     const state = buildDisplayState(raw);
     if (state.ts < lastTs) return;
     lastTs = state.ts;
@@ -106,6 +135,10 @@ export function subscribeDisplayState(onState) {
   }
 
   const handleStorage = (event) => {
+    if (event.key === DISPLAY_REFRESH_KEY && event.newValue) {
+      triggerRefresh(Number(event.newValue));
+      return;
+    }
     if (event.key !== DISPLAY_STATE_KEY || !event.newValue) return;
     try {
       deliver(JSON.parse(event.newValue));

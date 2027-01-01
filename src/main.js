@@ -785,17 +785,18 @@ function bindEvents() {
   });
 
   el.openDisplayBtn.addEventListener('click', () => {
-    const win = window.open('/display', 'shop-ledger-display', 'popup,width=960,height=640');
-    if (!win) {
-      showToast('เบราว์เซอร์บล็อกหน้าต่างใหม่ กรุณาอนุญาต pop-up หรือเปิดลิงก์ /display เอง', true);
-      return;
-    }
     if (isCheckoutOpen) {
       syncCheckoutFromInput({ immediateQr: true });
     } else {
       publishDisplay('idle', { amount: 0 });
     }
-    showToast('เปิดหน้าจอลูกค้าแล้ว ลากไปวางบนจอที่ 2 ได้เลยครับ');
+    displayPublisher.requestRefresh();
+    const win = window.open('/display', 'shop-ledger-display', 'popup,width=960,height=640');
+    if (!win) {
+      showToast('ส่งคำสั่งรีเฟรชจอลูกค้าแล้ว (หากยังไม่เปิด กรุณาอนุญาต pop-up)', true);
+      return;
+    }
+    showToast('รีเฟรชและเปิดหน้าจอลูกค้าแล้วครับ');
   });
 
   el.openQrBtn.addEventListener('click', () => openCheckoutPanel('qr'));

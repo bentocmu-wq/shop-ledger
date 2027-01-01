@@ -203,4 +203,6 @@ document.addEventListener('visibilitychange', () => {
 updateClock();
 setInterval(updateClock, 1000);
 requestWakeLock();
-subscribeDisplayState(handleDisplayState);
+subscribeDisplayState(handleDisplayState, {
+  onRefresh: () => window.location.reload(),
+});
