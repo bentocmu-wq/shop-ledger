@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shop-ledger-shell-v3';
+const CACHE_NAME = 'shop-ledger-shell-v4';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
