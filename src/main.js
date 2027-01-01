@@ -20,6 +20,7 @@ import {
   normalizePromptPayId,
 } from './promptpay.js';
 import { notifyPaymentReceived } from './sound.js';
+import { createDisplayPublisher } from './display-sync.js';
 
 const CACHE_KEY = 'shop_tx_cache_v2';
 const LEGACY_CACHE_KEY = 'shop_tx_cache_v1';
@@ -49,12 +50,14 @@ let activeCheckoutAmount = 0;
 let isCheckoutOpen = false;
 let activeCheckoutTab = 'qr';
 let qrRefreshTimer = null;
+const displayPublisher = createDisplayPublisher();
 
 // DOM refs
 const el = {
   toast: document.getElementById('toast'),
   syncStatus: document.getElementById('syncStatus'),
   syncBtn: document.getElementById('syncBtn'),
+  openDisplayBtn: document.getElementById('openDisplayBtn'),
   settingsBtn: document.getElementById('settingsBtn'),
   bannerSettingsBtn: document.getElementById('bannerSettingsBtn'),
   apiBanner: document.getElementById('apiBanner'),
@@ -625,6 +628,25 @@ function updateCashChange() {
   }
 }
 
+function publishDisplay(mode, extra = {}) {
+  displayPublisher.publish({
+    mode,
+    amount: extra.amount ?? activeCheckoutAmount,
+    received: extra.received ?? null,
+    method: extra.method ?? 'โอน',
+    promptPayId: getPromptPayId(),
+    shopName: getShopName(),
+    ts: Date.now(),
+  });
+}
+
+function getCashReceivedOrNull() {
+  const raw = el.cashReceivedInput.value;
+  if (raw === '') return null;
+  const num = Number.parseFloat(raw);
+  return Number.isFinite(num) && num >= 0 ? num : null;
+}
+
 function syncCheckoutFromInput({ immediateQr = false } = {}) {
   if (!isCheckoutOpen) return;
   const amount = getEffectiveCheckoutAmount();
@@ -646,22 +668,31 @@ function syncCheckoutFromInput({ immediateQr = false } = {}) {
   if (activeCheckoutTab === 'qr') {
     if (immediateQr || !hasAmount) {
       renderCheckoutQr();
+      publishDisplay(hasAmount ? 'qr' : 'idle');
     } else {
       qrRefreshTimer = setTimeout(() => {
         qrRefreshTimer = null;
         renderCheckoutQr();
+        publishDisplay(activeCheckoutAmount > 0 ? 'qr' : 'idle');
       }, 250);
     }
+  } else {
+    publishDisplay(hasAmount ? 'cash' : 'idle', {
+      received: getCashReceivedOrNull(),
+    });
   }
 }
 
-function closeCheckoutPanel() {
+function closeCheckoutPanel({ broadcastIdle = true } = {}) {
   isCheckoutOpen = false;
   if (qrRefreshTimer) {
     clearTimeout(qrRefreshTimer);
     qrRefreshTimer = null;
   }
   el.checkoutPanel.classList.add('hidden');
+  if (broadcastIdle) {
+    publishDisplay('idle', { amount: 0 });
+  }
 }
 
 function openCheckoutPanel(tab = 'qr') {
@@ -686,7 +717,8 @@ function completeCheckoutPayment(method) {
   const label = method === 'โอน' ? 'ขายหน้าร้าน (โอน)' : 'ขายหน้าร้าน (เงินสด)';
   const prefs = getSoundPrefs();
 
-  closeCheckoutPanel();
+  closeCheckoutPanel({ broadcastIdle: false });
+  publishDisplay('paid', { amount, method });
   el.incomeInput.value = '';
   clearBillCalc();
   focusIncome();
@@ -752,14 +784,34 @@ function bindEvents() {
     focusIncome();
   });
 
+  el.openDisplayBtn.addEventListener('click', () => {
+    const win = window.open('/display', 'shop-ledger-display', 'popup,width=960,height=640');
+    if (!win) {
+      showToast('เบราว์เซอร์บล็อกหน้าต่างใหม่ กรุณาอนุญาต pop-up หรือเปิดลิงก์ /display เอง', true);
+      return;
+    }
+    if (isCheckoutOpen) {
+      syncCheckoutFromInput({ immediateQr: true });
+    } else {
+      publishDisplay('idle', { amount: 0 });
+    }
+    showToast('เปิดหน้าจอลูกค้าแล้ว ลากไปวางบนจอที่ 2 ได้เลยครับ');
+  });
+
   el.openQrBtn.addEventListener('click', () => openCheckoutPanel('qr'));
   el.openCashBtn.addEventListener('click', () => openCheckoutPanel('cash'));
   el.closeCheckoutBtn.addEventListener('click', () => {
     closeCheckoutPanel();
     focusIncome();
   });
-  el.tabQrBtn.addEventListener('click', () => switchCheckoutTab('qr'));
-  el.tabCashBtn.addEventListener('click', () => switchCheckoutTab('cash'));
+  el.tabQrBtn.addEventListener('click', () => {
+    switchCheckoutTab('qr');
+    syncCheckoutFromInput({ immediateQr: true });
+  });
+  el.tabCashBtn.addEventListener('click', () => {
+    switchCheckoutTab('cash');
+    syncCheckoutFromInput({ immediateQr: true });
+  });
   el.confirmQrPayBtn.addEventListener('click', () => completeCheckoutPayment('โอน'));
   el.confirmCashPayBtn.addEventListener('click', () => completeCheckoutPayment('เงินสด'));
   el.goSettingsForQrBtn.addEventListener('click', () => {
@@ -767,7 +819,12 @@ function bindEvents() {
     setTimeout(() => el.promptPayInput.focus(), 50);
   });
 
-  el.cashReceivedInput.addEventListener('input', updateCashChange);
+  el.cashReceivedInput.addEventListener('input', () => {
+    updateCashChange();
+    if (isCheckoutOpen && activeCheckoutTab === 'cash' && activeCheckoutAmount > 0) {
+      publishDisplay('cash', { received: getCashReceivedOrNull() });
+    }
+  });
   el.cashReceivedInput.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || e.isComposing) return;
     if (!activeCheckoutAmount || activeCheckoutAmount <= 0) return;
@@ -783,6 +840,9 @@ function bindEvents() {
     const val = btn.getAttribute('data-quick-cash');
     el.cashReceivedInput.value = val === 'exact' ? String(activeCheckoutAmount) : val;
     updateCashChange();
+    if (isCheckoutOpen && activeCheckoutTab === 'cash' && activeCheckoutAmount > 0) {
+      publishDisplay('cash', { received: getCashReceivedOrNull() });
+    }
   });
 
   document.addEventListener('keydown', (e) => {
@@ -911,6 +971,8 @@ function bindEvents() {
     el.settingsDialog.close();
     if (isCheckoutOpen) {
       syncCheckoutFromInput({ immediateQr: true });
+    } else {
+      publishDisplay('idle', { amount: 0 });
     }
     showToast('บันทึกการตั้งค่าแล้ว');
     syncFromServer(true);

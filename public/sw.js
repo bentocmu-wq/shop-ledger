@@ -1,7 +1,8 @@
-const CACHE_NAME = 'shop-ledger-shell-v4';
+const CACHE_NAME = 'shop-ledger-shell-v5';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
+  '/display.html',
   '/manifest.webmanifest',
   '/favicon.png',
   '/apple-touch-icon.png',
