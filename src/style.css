@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Prompt', system-ui, -apple-system, sans-serif;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(15 23 42 / 0.4);
+  backdrop-filter: blur(2px);
+}
