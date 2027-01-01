@@ -52,6 +52,76 @@ export function fromSatang(satang) {
   return satang / 100;
 }
 
+const EXPR_ALLOWED = /^[0-9.+\-*]+$/;
+const EXPR_TOKEN = /\d+(?:\.\d*)?|\.\d+|[+\-*]/g;
+
+function normalizeExpression(raw) {
+  return String(raw ?? '')
+    .replace(/\s+/g, '')
+    .replace(/,/g, '')
+    .replace(/[×xX]/g, '*');
+}
+
+/**
+ * True when the input contains a calculator operator (e.g. "20+50").
+ */
+export function hasExpressionOperator(raw) {
+  const s = normalizeExpression(raw).replace(/[+\-*]+$/, '');
+  return /[+\-*]/.test(s);
+}
+
+/**
+ * Safely evaluates a simple calculator expression such as "20+50+75" or "3*20+15"
+ * without using eval(). Supports +, -, and * (also × / x) with normal precedence.
+ * Trailing operators are ignored so partial input ("20+50+") still previews.
+ * Returns the positive total rounded to satang, or null when invalid / not > 0.
+ */
+export function evaluateAmountExpression(raw) {
+  let s = normalizeExpression(raw);
+  s = s.replace(/[+\-*]+$/, '');
+  if (!s || !EXPR_ALLOWED.test(s)) return null;
+
+  const tokens = s.match(EXPR_TOKEN);
+  if (!tokens || tokens.join('') !== s) return null;
+
+  let totalSatang = 0;
+  let sign = 1;
+  let termSatang = null;
+  let expectNumber = true;
+  let pendingMultiply = false;
+
+  for (const tok of tokens) {
+    const isOp = tok === '+' || tok === '-' || tok === '*';
+    if (expectNumber) {
+      if (isOp) return null;
+      const num = Number.parseFloat(tok);
+      if (!Number.isFinite(num)) return null;
+      if (pendingMultiply) {
+        termSatang = Math.round(termSatang * num);
+        pendingMultiply = false;
+      } else {
+        termSatang = Math.round(num * 100);
+      }
+      expectNumber = false;
+    } else {
+      if (!isOp) return null;
+      if (tok === '*') {
+        pendingMultiply = true;
+      } else {
+        totalSatang += sign * termSatang;
+        sign = tok === '-' ? -1 : 1;
+        termSatang = null;
+      }
+      expectNumber = true;
+    }
+  }
+
+  if (termSatang === null) return null;
+  totalSatang += sign * termSatang;
+  if (!Number.isFinite(totalSatang) || totalSatang <= 0) return null;
+  return fromSatang(totalSatang);
+}
+
 export function normalizeDatePrefix(dateStr) {
   const s = String(dateStr ?? '').trim();
   if (!s) return '';

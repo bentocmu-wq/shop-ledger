@@ -1,9 +1,11 @@
 import QRCode from 'qrcode';
 import {
   escapeHtml,
+  evaluateAmountExpression,
   filterTransactions,
   fromSatang,
   generateId,
+  hasExpressionOperator,
   mergeServerTransactions,
   nowLocalDateStr,
   parseValidAmount,
@@ -43,7 +45,6 @@ let isFlushing = false;
 let isSyncing = false;
 let toastTimer = null;
 let cacheSaveTimer = null;
-let billItems = []; // satang values for multi-item manual checkout
 let activeCheckoutAmount = 0;
 
 // DOM refs
@@ -58,9 +59,8 @@ const el = {
   incomeForm: document.getElementById('incomeForm'),
   incomeInput: document.getElementById('incomeInput'),
   addBillItemBtn: document.getElementById('addBillItemBtn'),
-  billCalcWrap: document.getElementById('billCalcWrap'),
-  billCalcTotal: document.getElementById('billCalcTotal'),
-  billItemsList: document.getElementById('billItemsList'),
+  calcPreview: document.getElementById('calcPreview'),
+  calcPreviewTotal: document.getElementById('calcPreviewTotal'),
   clearBillBtn: document.getElementById('clearBillBtn'),
   openQrBtn: document.getElementById('openQrBtn'),
   openCashBtn: document.getElementById('openCashBtn'),
@@ -470,53 +470,64 @@ function getSoundPrefs() {
   return { chime: true, voice: false };
 }
 
-function getBillItemsSumSatang() {
-  let sum = 0;
-  for (let i = 0; i < billItems.length; i++) sum += billItems[i];
-  return sum;
+function getEffectiveCheckoutAmount() {
+  return evaluateAmountExpression(el.incomeInput.value);
 }
 
-function getEffectiveCheckoutAmount() {
-  const sumSatang = getBillItemsSumSatang();
-  const typed = parseValidAmount(el.incomeInput.value);
-  const typedSatang = typed ? toSatang(typed) : 0;
-  const totalSatang = sumSatang + typedSatang;
-  return totalSatang > 0 ? fromSatang(totalSatang) : null;
+const CALC_INPUT_FILTER = /[^0-9.+\-*×xX]/g;
+
+function sanitizeCalcInput() {
+  const raw = el.incomeInput.value;
+  const cleaned = raw.replace(/,/g, '').replace(CALC_INPUT_FILTER, '');
+  if (cleaned !== raw) {
+    el.incomeInput.value = cleaned;
+  }
 }
 
 function renderBillCalc() {
-  if (billItems.length === 0) {
-    el.billCalcWrap.classList.add('hidden');
-    el.billItemsList.innerHTML = '';
-    el.billCalcTotal.textContent = formatMoney(0);
+  const raw = el.incomeInput.value;
+  if (!hasExpressionOperator(raw)) {
+    el.calcPreview.classList.add('hidden');
     return;
   }
-  el.billCalcWrap.classList.remove('hidden');
-  el.billCalcTotal.textContent = formatMoney(fromSatang(getBillItemsSumSatang()));
-  el.billItemsList.innerHTML = billItems
-    .map(
-      (s, idx) =>
-        `<span class="inline-flex items-center gap-1 px-2 py-0.5 bg-white border border-emerald-200 rounded-lg text-xs text-emerald-800 tabular-nums">${escapeHtml(
-          formatMoney(fromSatang(s))
-        )}<button type="button" data-remove-bill-idx="${idx}" class="text-slate-400 hover:text-rose-600 cursor-pointer leading-none" aria-label="ลบรายการนี้">×</button></span>`
-    )
-    .join('');
+  const total = evaluateAmountExpression(raw);
+  el.calcPreview.classList.remove('hidden');
+  el.calcPreviewTotal.textContent = total ? formatMoney(total) : 'สูตรไม่ถูกต้อง';
+}
+
+/**
+ * Collapses an expression like "20+50+75" into its total ("145").
+ * Returns true if the input was an expression that got resolved.
+ */
+function resolveCalcExpression() {
+  const raw = el.incomeInput.value;
+  if (!hasExpressionOperator(raw)) return false;
+  const total = evaluateAmountExpression(raw);
+  if (!total) {
+    showToast('สูตรคำนวณไม่ถูกต้อง', true);
+    return true;
+  }
+  el.incomeInput.value = String(total);
+  renderBillCalc();
+  return true;
 }
 
 function addCurrentInputToBill() {
-  const amount = parseValidAmount(el.incomeInput.value);
-  if (!amount) {
-    focusIncome();
-    return;
+  const raw = el.incomeInput.value.trim();
+  if (raw && !/[+\-*×xX]$/.test(raw)) {
+    el.incomeInput.value = `${raw}+`;
   }
-  billItems.push(toSatang(amount));
-  el.incomeInput.value = '';
   renderBillCalc();
   focusIncome();
+  const len = el.incomeInput.value.length;
+  try {
+    el.incomeInput.setSelectionRange(len, len);
+  } catch {
+    // ignore selection errors
+  }
 }
 
 function clearBillCalc() {
-  billItems = [];
   renderBillCalc();
 }
 
@@ -649,6 +660,7 @@ function bindEvents() {
     e.preventDefault();
     const amount = getEffectiveCheckoutAmount();
     if (!amount) {
+      if (el.incomeInput.value.trim()) showToast('จำนวนเงินไม่ถูกต้อง', true);
       focusIncome();
       return;
     }
@@ -659,19 +671,28 @@ function bindEvents() {
     showToast(`บันทึกรายรับ ${formatMoney(amount)}`);
   });
 
+  // Enter on an expression (e.g. 20+50+75) shows the total first; Enter again saves.
+  el.incomeInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.isComposing) {
+      if (resolveCalcExpression()) {
+        e.preventDefault();
+      }
+    } else if (e.key === '=') {
+      e.preventDefault();
+      resolveCalcExpression();
+    }
+  });
+
+  el.incomeInput.addEventListener('input', () => {
+    sanitizeCalcInput();
+    renderBillCalc();
+  });
+
   el.addBillItemBtn.addEventListener('click', addCurrentInputToBill);
   el.clearBillBtn.addEventListener('click', () => {
+    el.incomeInput.value = '';
     clearBillCalc();
     focusIncome();
-  });
-  el.billItemsList.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-remove-bill-idx]');
-    if (!btn) return;
-    const idx = Number.parseInt(btn.getAttribute('data-remove-bill-idx'), 10);
-    if (Number.isInteger(idx) && idx >= 0 && idx < billItems.length) {
-      billItems.splice(idx, 1);
-      renderBillCalc();
-    }
   });
 
   el.openQrBtn.addEventListener('click', () => openCheckoutModal('qr'));
