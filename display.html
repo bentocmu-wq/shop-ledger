@@ -3,24 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#059669" />
+  <meta name="theme-color" content="#5c161d" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-  <title>จอลูกค้า — PromptPay QR</title>
+  <title>จอลูกค้า — บุญเจริญพาณิชย์</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
-<body class="min-h-screen bg-slate-900 text-white select-none overflow-hidden flex flex-col">
+<body class="min-h-screen bg-[#3d0c11] text-white select-none overflow-hidden flex flex-col">
 
   <!-- Discreet Top Bar -->
-  <div class="fixed top-3 right-3 z-30 flex items-center gap-2 opacity-60 hover:opacity-100 transition">
+  <div class="fixed top-3 right-3 z-30 flex items-center gap-2 opacity-65 hover:opacity-100 transition">
     <span id="wakeBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/30 backdrop-blur text-[11px] text-white/90">
-      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+      <span class="w-1.5 h-1.5 rounded-full bg-[#e2be73]"></span>
       <span>เปิดจอค้างไว้</span>
     </span>
     <button
@@ -34,36 +34,39 @@
   </div>
 
   <!-- STANDBY / IDLE VIEW -->
-  <main id="idleView" class="flex-1 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-900">
-    <img src="/icon-192.png" alt="Shop Ledger" class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl shadow-2xl mb-6 ring-4 ring-white/20" />
-    <h1 id="idleShopName" class="text-3xl sm:text-5xl font-bold tracking-tight drop-shadow-sm">ยินดีต้อนรับ</h1>
-    <p id="idleSubtitle" class="text-emerald-100 text-base sm:text-xl mt-2 font-light">กรุณารอสักครู่...</p>
-    <div id="idleClock" class="mt-8 text-2xl sm:text-3xl font-semibold text-white/90 tabular-nums tracking-wider"></div>
-    <div class="mt-6 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur text-xs sm:text-sm text-emerald-50">
-      <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+  <main id="idleView" class="flex-1 flex flex-col items-center justify-center p-6 text-center sidebar-maroon">
+    <img src="/logo.png" alt="บุญเจริญพาณิชย์" class="w-36 h-36 sm:w-44 sm:h-44 rounded-full shadow-2xl mb-5 ring-2 ring-[#c89b46]/50" />
+    <h1 id="idleShopName" class="text-3xl sm:text-5xl font-bold tracking-tight text-[#f6e1ae] drop-shadow-sm">บุญเจริญพาณิชย์</h1>
+    <p id="idleSubtitle" class="text-amber-100/90 text-base sm:text-xl mt-2 font-light">ยินดีต้อนรับครับ</p>
+    <div id="idleClock" class="mt-7 text-2xl sm:text-3xl font-semibold text-white/90 tabular-nums tracking-wider"></div>
+    <div class="mt-6 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-[#c89b46]/40 backdrop-blur text-xs sm:text-sm text-[#f6e1ae]">
+      <span class="w-2 h-2 rounded-full bg-[#e2be73] animate-pulse"></span>
       <span>พร้อมรับชำระเงิน (เชื่อมต่อจอแคชเชียร์แล้ว)</span>
     </div>
   </main>
 
   <!-- PROMPTPAY QR VIEW -->
-  <main id="qrView" class="hidden flex-1 bg-slate-100 text-slate-800 p-4 sm:p-8 flex items-center justify-center">
+  <main id="qrView" class="hidden flex-1 bg-[#f5f2eb] text-stone-800 p-4 sm:p-8 flex items-center justify-center">
     <div class="w-full max-w-4xl flex flex-col md:flex-row items-center justify-center gap-6 md:gap-10">
       <!-- Left: Amount & Instructions -->
       <div class="text-center md:text-left space-y-3 md:flex-1">
+        <div class="flex items-center justify-center md:justify-start gap-2.5">
+          <img src="/logo.png" alt="บุญเจริญพาณิชย์" class="w-11 h-11 rounded-full shadow" />
+          <div id="qrViewShopName" class="hidden text-xl sm:text-2xl font-bold text-[#5c161d]"></div>
+        </div>
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#113566]/10 text-[#113566] text-xs sm:text-sm font-semibold">
           <span>📱 สแกนเพื่อชำระเงิน</span>
         </div>
-        <div id="qrViewShopName" class="hidden text-xl sm:text-2xl font-bold text-slate-700"></div>
         <div class="space-y-1">
-          <div class="text-sm sm:text-base text-slate-500 font-medium">ยอดที่ต้องชำระ</div>
-          <div id="qrViewAmount" class="text-5xl sm:text-6xl lg:text-7xl font-bold text-emerald-600 tabular-nums tracking-tight">฿0.00</div>
+          <div class="text-sm sm:text-base text-stone-500 font-medium">ยอดที่ต้องชำระ</div>
+          <div id="qrViewAmount" class="text-5xl sm:text-6xl lg:text-7xl font-bold text-[#5c161d] tabular-nums tracking-tight">฿0.00</div>
         </div>
-        <div id="qrViewTarget" class="text-sm sm:text-base text-slate-500 tabular-nums"></div>
-        <p class="text-xs sm:text-sm text-slate-400 pt-1">เปิดแอปธนาคารใดก็ได้ แล้วสแกน QR Code ด้านข้าง</p>
+        <div id="qrViewTarget" class="text-sm sm:text-base text-stone-500 tabular-nums"></div>
+        <p class="text-xs sm:text-sm text-stone-400 pt-1">เปิดแอปธนาคารใดก็ได้ แล้วสแกน QR Code ด้านข้าง</p>
       </div>
 
       <!-- Right: Crisp PromptPay Card -->
-      <div class="w-full max-w-[340px] sm:max-w-[380px] rounded-3xl overflow-hidden bg-white shadow-2xl border border-slate-200">
+      <div class="w-full max-w-[340px] sm:max-w-[380px] rounded-3xl overflow-hidden bg-white shadow-2xl border border-[#e7e1d5]">
         <div class="bg-[#113566] text-white py-3.5 px-6 flex items-center justify-center gap-2.5">
           <span class="text-lg sm:text-xl font-bold tracking-wide">PromptPay</span>
           <span class="text-xs bg-white/15 px-2.5 py-0.5 rounded-full">พร้อมเพย์</span>
@@ -79,20 +82,20 @@
   </main>
 
   <!-- CASH VIEW -->
-  <main id="cashView" class="hidden flex-1 bg-slate-100 text-slate-800 p-6 flex items-center justify-center">
-    <div class="w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 sm:p-10 text-center space-y-6">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-100 text-slate-700 text-sm font-semibold">
+  <main id="cashView" class="hidden flex-1 bg-[#f5f2eb] text-stone-800 p-6 flex items-center justify-center">
+    <div class="w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-[#e7e1d5] p-6 sm:p-10 text-center space-y-6">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-stone-100 text-stone-700 text-sm font-semibold">
         <span>💵 ชำระด้วยเงินสด</span>
       </div>
-      <div id="cashViewShopName" class="hidden text-lg font-semibold text-slate-600"></div>
+      <div id="cashViewShopName" class="hidden text-lg font-semibold text-[#5c161d]"></div>
       <div>
-        <div class="text-sm sm:text-base text-slate-500">ยอดที่ต้องชำระ</div>
-        <div id="cashViewAmount" class="text-5xl sm:text-6xl font-bold text-slate-900 tabular-nums mt-1">฿0.00</div>
+        <div class="text-sm sm:text-base text-stone-500">ยอดที่ต้องชำระ</div>
+        <div id="cashViewAmount" class="text-5xl sm:text-6xl font-bold text-stone-900 tabular-nums mt-1">฿0.00</div>
       </div>
-      <div id="cashViewDetail" class="hidden grid grid-cols-2 gap-4 pt-4 border-t border-slate-100">
-        <div class="bg-slate-50 rounded-2xl p-4">
-          <div class="text-xs sm:text-sm text-slate-500">รับเงินมา</div>
-          <div id="cashViewReceived" class="text-2xl sm:text-3xl font-bold text-slate-800 tabular-nums mt-1">฿0.00</div>
+      <div id="cashViewDetail" class="hidden grid grid-cols-2 gap-4 pt-4 border-t border-stone-100">
+        <div class="bg-[#f5f2eb] rounded-2xl p-4">
+          <div class="text-xs sm:text-sm text-stone-500">รับเงินมา</div>
+          <div id="cashViewReceived" class="text-2xl sm:text-3xl font-bold text-stone-800 tabular-nums mt-1">฿0.00</div>
         </div>
         <div id="cashViewChangeCard" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
           <div id="cashViewChangeLabel" class="text-xs sm:text-sm text-emerald-800 font-medium">เงินทอน</div>
@@ -103,7 +106,7 @@
   </main>
 
   <!-- PAID / SUCCESS VIEW -->
-  <main id="paidView" class="hidden flex-1 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-emerald-500 to-emerald-700">
+  <main id="paidView" class="hidden flex-1 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-emerald-600 to-emerald-800">
     <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white text-emerald-600 flex items-center justify-center text-5xl sm:text-6xl font-bold shadow-2xl mb-6">
       ✓
     </div>

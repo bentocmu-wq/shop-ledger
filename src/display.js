@@ -57,10 +57,12 @@ function updateShopLabels(shopName) {
     el.cashViewShopName.textContent = name;
     el.cashViewShopName.classList.remove('hidden');
   } else {
-    el.idleShopName.textContent = 'ยินดีต้อนรับ';
-    el.idleSubtitle.textContent = 'กรุณารอสักครู่...';
-    el.qrViewShopName.classList.add('hidden');
-    el.cashViewShopName.classList.add('hidden');
+    el.idleShopName.textContent = 'บุญเจริญพาณิชย์';
+    el.idleSubtitle.textContent = 'ยินดีต้อนรับครับ';
+    el.qrViewShopName.textContent = 'บุญเจริญพาณิชย์';
+    el.qrViewShopName.classList.remove('hidden');
+    el.cashViewShopName.textContent = 'บุญเจริญพาณิชย์';
+    el.cashViewShopName.classList.remove('hidden');
   }
 }
 

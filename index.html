@@ -3,417 +3,518 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="ระบบบันทึกรายรับ-รายจ่ายร้านค้า ความเร็วสูง รองรับทำงานออฟไลน์และซิงค์ Google Sheet" />
-  <meta name="theme-color" content="#059669" />
+  <meta name="description" content="บุญเจริญพาณิชย์ — ระบบบันทึกรายรับ-รายจ่ายร้านค้า ความเร็วสูง รองรับทำงานออฟไลน์และซิงค์ Google Sheet" />
+  <meta name="theme-color" content="#5c161d" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="รายรับ-รายจ่าย" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="บุญเจริญพาณิชย์" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-  <title>ระบบบันทึกรายรับ-รายจ่ายร้านค้า</title>
+  <title>บุญเจริญพาณิชย์ — ระบบบันทึกรายรับ-รายจ่ายร้านค้า</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen p-4 md:p-6">
+<body class="bg-[#f5f2eb] text-stone-800 min-h-screen">
 
   <div id="toast" role="status" aria-live="polite" class="fixed top-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium transition-all"></div>
 
-  <div class="max-w-6xl mx-auto">
-    <header class="flex flex-wrap items-center justify-between gap-3 mb-5">
-      <div>
-        <h1 class="text-2xl font-bold text-slate-800">ระบบรายรับ-รายจ่ายร้านค้า</h1>
-        <p id="syncStatus" aria-live="polite" class="text-xs text-slate-500">พร้อมใช้งาน</p>
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-black/45 z-30 hidden lg:hidden"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Left Brand Sidebar -->
+    <aside id="appSidebar" class="sidebar-maroon text-white w-64 shrink-0 flex flex-col justify-between fixed inset-y-0 left-0 z-40 -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen transition-transform duration-200 shadow-xl">
+      <div class="flex flex-col flex-1 overflow-y-auto">
+        <!-- Brand Logo Block -->
+        <div class="px-5 pt-6 pb-5 text-center border-b border-white/10">
+          <button type="button" id="closeSidebarBtn" class="lg:hidden absolute top-3 right-3 text-white/70 hover:text-white text-lg px-2 cursor-pointer" aria-label="ปิดเมนู">✕</button>
+          <img
+            src="/logo.png"
+            alt="บุญเจริญพาณิชย์"
+            class="w-28 h-28 mx-auto rounded-full shadow-lg ring-2 ring-[#c89b46]/45 object-cover"
+          />
+          <h2 class="mt-3 text-lg font-bold text-[#f6e1ae] tracking-tight leading-snug">บุญเจริญพาณิชย์</h2>
+          <p class="text-[11px] font-medium tracking-[0.14em] text-[#e2be73]/90 uppercase mt-0.5">BOONCHAROEN PANIT</p>
+          <p class="text-[11px] text-white/65 mt-1">ระบบบริหารจัดการร้านค้า</p>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="p-3 space-y-1 text-sm" aria-label="เมนูหลัก">
+          <button type="button" data-nav="overview" class="nav-item-active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition cursor-pointer text-left">
+            <span class="text-base w-5 text-center">🏠</span>
+            <span>ภาพรวมระบบ</span>
+          </button>
+          <button type="button" data-nav="income" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-white/80 hover:text-white hover:bg-white/10 font-medium transition cursor-pointer text-left">
+            <span class="text-base w-5 text-center">💳</span>
+            <span>คิดเงิน / รายรับ</span>
+          </button>
+          <button type="button" data-nav="expense" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-white/80 hover:text-white hover:bg-white/10 font-medium transition cursor-pointer text-left">
+            <span class="text-base w-5 text-center">🧾</span>
+            <span>บันทึกรายจ่าย</span>
+          </button>
+          <button type="button" data-nav="history" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-white/80 hover:text-white hover:bg-white/10 font-medium transition cursor-pointer text-left">
+            <span class="text-base w-5 text-center">🕒</span>
+            <span>ประวัติรายการ</span>
+          </button>
+          <button type="button" id="openDisplayBtn" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-white/80 hover:text-white hover:bg-white/10 font-medium transition cursor-pointer text-left" title="เปิดหน้าจอลูกค้าสำหรับจอที่ 2">
+            <span class="text-base w-5 text-center">📺</span>
+            <span>จอลูกค้า</span>
+          </button>
+          <button type="button" id="settingsBtn" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-white/80 hover:text-white hover:bg-white/10 font-medium transition cursor-pointer text-left" title="ตั้งค่า URL API และพร้อมเพย์">
+            <span class="text-base w-5 text-center">⚙️</span>
+            <span>ตั้งค่าระบบ</span>
+          </button>
+        </nav>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="openDisplayBtn" type="button" class="px-3 py-2 bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl text-sm font-medium shadow-sm transition cursor-pointer" title="เปิดหน้าจอลูกค้าสำหรับจอที่ 2">
-          📺 จอลูกค้า
-        </button>
-        <button id="settingsBtn" type="button" class="px-3 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium shadow-sm transition cursor-pointer" title="ตั้งค่า URL API">
-          ⚙️ ตั้งค่า
-        </button>
-        <button id="syncBtn" type="button" class="px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium shadow-sm flex items-center gap-2 transition cursor-pointer">
-          <span>🔄 ซิงค์ข้อมูล</span>
-        </button>
+
+      <!-- Footer (No login / admin UI) -->
+      <div class="px-5 py-3.5 border-t border-white/10 flex items-center justify-between text-[11px] text-white/55">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span>PWA พร้อมใช้งาน</span>
+        </span>
+        <span>v2.0</span>
       </div>
-    </header>
+    </aside>
 
-    <div id="apiBanner" class="hidden mb-4 bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-4 py-3 text-sm flex flex-wrap items-center justify-between gap-2">
-      <span id="apiBannerText">ยังไม่ได้เชื่อมต่อ Google Sheet API — ข้อมูลถูกบันทึกไว้ในเครื่องชั่วคราว</span>
-      <button id="bannerSettingsBtn" type="button" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-lg transition cursor-pointer">
-        ตั้งค่า API URL
-      </button>
-    </div>
-
-    <main class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- Left Column: Input Forms -->
-      <section class="lg:col-span-5 space-y-4">
-        <form id="incomeForm" class="bg-white rounded-2xl p-5 shadow-sm border border-emerald-100 space-y-3">
-          <div class="flex items-center justify-between">
-            <label for="incomeInput" class="text-sm font-semibold text-emerald-700">คิดเงิน / รายรับ</label>
-            <span class="text-[11px] text-slate-400">พิมพ์ 20+50+75 แล้วกด Enter = ราคารวม</span>
-          </div>
-          <div class="flex gap-2">
-            <input
-              type="text"
-              id="incomeInput"
-              inputmode="decimal"
-              enterkeyhint="done"
-              placeholder="0"
-              autofocus
-              autocomplete="off"
-              spellcheck="false"
-              aria-describedby="calcPreview"
-              class="flex-1 min-w-0 text-3xl font-bold text-emerald-700 bg-emerald-50/60 border border-emerald-200 rounded-xl px-4 py-3 text-right focus:outline-none focus:ring-2 focus:ring-emerald-400 tabular-nums"
-            />
+    <!-- Main Content Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Header Bar -->
+      <header class="bg-white border-b border-[#e7e1d5] sticky top-0 z-20">
+        <div class="max-w-[1400px] mx-auto px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
             <button
               type="button"
-              id="addBillItemBtn"
-              class="px-4 py-3 bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 border border-emerald-200 text-2xl font-bold rounded-xl transition cursor-pointer leading-none"
-              title="ใส่เครื่องหมายบวก"
-              aria-label="ใส่เครื่องหมายบวก"
+              id="mobileMenuBtn"
+              class="lg:hidden p-2 rounded-xl border border-[#e7e1d5] bg-[#f5f2eb] hover:bg-stone-200/70 text-[#5c161d] cursor-pointer shrink-0"
+              aria-label="เปิดเมนู"
             >
-              +
+              ☰
             </button>
-          </div>
-
-          <div id="calcPreview" aria-live="polite" class="hidden -mt-1">
-            <div class="flex items-center justify-between text-xs bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3 py-2">
-              <span class="text-emerald-800">ราคารวม (กด Enter เพื่อสรุปยอด)</span>
-              <div class="flex items-center gap-3">
-                <strong id="calcPreviewTotal" class="text-base text-emerald-700 tabular-nums">฿0.00</strong>
-                <button type="button" id="clearBillBtn" class="text-slate-500 hover:text-rose-600 cursor-pointer font-medium">ล้าง</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              id="openQrBtn"
-              class="py-2.5 px-2 bg-[#113566] hover:bg-[#0d284d] active:scale-95 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition cursor-pointer flex items-center justify-center gap-1"
-            >
-              <span>📱 QR โอน</span>
-            </button>
-            <button
-              type="button"
-              id="openCashBtn"
-              class="py-2.5 px-2 bg-slate-800 hover:bg-slate-900 active:scale-95 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition cursor-pointer flex items-center justify-center gap-1"
-            >
-              <span>💵 ทอนเงิน</span>
-            </button>
-            <button
-              type="submit"
-              class="py-2.5 px-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition cursor-pointer whitespace-nowrap"
-            >
-              บันทึก
-            </button>
-          </div>
-        </form>
-
-        <!-- Inline Checkout Panel (No Popup) -->
-        <section id="checkoutPanel" class="hidden" aria-label="รับชำระเงิน">
-          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-emerald-200 space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h2 class="text-base font-bold text-slate-800">รับชำระเงิน</h2>
-                <p class="text-xs text-slate-500">ยอดที่ต้องชำระ (อัปเดตตามช่องคิดเงินอัตโนมัติ)</p>
-              </div>
-              <button
-                type="button"
-                id="closeCheckoutBtn"
-                class="px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 hover:text-slate-800 rounded-lg transition cursor-pointer whitespace-nowrap"
-              >
-                ยกเลิก
-              </button>
-            </div>
-
-            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl py-3 px-4 text-center" aria-live="polite">
-              <div id="checkoutAmountDisplay" class="text-3xl font-bold text-emerald-700 tabular-nums">฿0.00</div>
-              <p id="checkoutEmptyNotice" class="hidden text-xs font-medium text-amber-700 mt-1">กรอกจำนวนเงินในช่อง "คิดเงิน / รายรับ" ด้านบนก่อน</p>
-            </div>
-
-            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
-              <button type="button" id="tabQrBtn" class="py-2 text-sm font-semibold rounded-lg transition cursor-pointer bg-white text-[#113566] shadow-sm">
-                📱 PromptPay QR
-              </button>
-              <button type="button" id="tabCashBtn" class="py-2 text-sm font-semibold rounded-lg transition cursor-pointer text-slate-500 hover:text-slate-700">
-                💵 เงินสด / ทอน
-              </button>
-            </div>
-
-            <!-- QR Panel -->
-            <div id="qrPanel" class="space-y-3">
-              <div id="qrMissingPrompt" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-center space-y-2">
-                <p class="text-xs text-amber-900">ยังไม่ได้ตั้งค่าเลขพร้อมเพย์ของร้าน</p>
-                <button type="button" id="goSettingsForQrBtn" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-lg cursor-pointer">
-                  ตั้งค่าเลขพร้อมเพย์
-                </button>
-              </div>
-
-              <div id="qrCard" class="rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm">
-                <div class="bg-[#113566] text-white py-2.5 px-4 flex items-center justify-center gap-2">
-                  <span class="text-sm font-bold tracking-wide">PromptPay</span>
-                  <span class="text-[11px] bg-white/15 px-2 py-0.5 rounded-full">พร้อมเพย์</span>
-                </div>
-                <div class="p-4 flex flex-col items-center space-y-2">
-                  <canvas id="qrCanvas" width="220" height="220" class="w-[220px] h-[220px]"></canvas>
-                  <div id="qrShopName" class="text-sm font-semibold text-slate-800 hidden"></div>
-                  <div id="qrTargetDisplay" class="text-xs text-slate-500 tabular-nums"></div>
-                  <div id="qrAmountText" class="text-base font-bold text-[#113566] tabular-nums"></div>
-                </div>
-              </div>
-
-              <p class="text-[11px] text-center text-slate-500">
-                เมื่อมีแจ้งเตือนเงินเข้าจากแอปธนาคารแล้ว กดปุ่มยืนยันด้านล่าง
+            <div class="min-w-0">
+              <h1 class="text-base sm:text-lg font-bold text-stone-800 truncate">
+                <span class="text-stone-400 font-normal">หน้าแรก / </span>ภาพรวมระบบรายรับ-รายจ่าย
+              </h1>
+              <p id="syncStatus" aria-live="polite" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-full mt-0.5">
+                พร้อมใช้งาน
               </p>
+            </div>
+          </div>
 
-              <button
-                type="button"
-                id="confirmQrPayBtn"
-                class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed active:scale-[0.98] text-white text-base font-bold rounded-xl shadow-sm transition cursor-pointer"
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Period Filter (defaults to 'today' always on load) -->
+            <div class="flex items-center gap-1.5 bg-[#faf8f4] border border-[#e7e1d5] rounded-xl px-2.5 py-1.5">
+              <label for="filterSelect" class="text-xs text-stone-500 whitespace-nowrap">📅 ช่วงเวลา:</label>
+              <select
+                id="filterSelect"
+                class="bg-transparent text-xs sm:text-sm font-semibold text-stone-800 focus:outline-none cursor-pointer"
               >
-                ✅ ยืนยันรับเงินโอน
-              </button>
+                <option value="today" selected>วันนี้</option>
+                <option value="month">เดือนนี้</option>
+                <option value="all">ทั้งหมด</option>
+                <option value="date">เลือกวันที่ (ปฏิทิน)</option>
+              </select>
             </div>
 
-            <!-- Cash Change Panel -->
-            <div id="cashPanel" class="hidden space-y-3">
-              <div>
-                <label for="cashReceivedInput" class="block text-xs font-medium text-slate-600 mb-1.5">รับเงินสดมา (บาท)</label>
-                <input
-                  type="number"
-                  id="cashReceivedInput"
-                  min="0"
-                  step="any"
-                  inputmode="decimal"
-                  placeholder="กรอกจำนวนเงินที่ลูกค้าให้"
-                  class="w-full text-2xl font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-right focus:outline-none focus:ring-2 focus:ring-emerald-400 tabular-nums"
-                />
-              </div>
-
-              <div class="grid grid-cols-4 gap-1.5">
-                <button type="button" data-quick-cash="exact" class="py-1.5 text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg cursor-pointer">พอดี</button>
-                <button type="button" data-quick-cash="100" class="py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg cursor-pointer">฿100</button>
-                <button type="button" data-quick-cash="500" class="py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg cursor-pointer">฿500</button>
-                <button type="button" data-quick-cash="1000" class="py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg cursor-pointer">฿1,000</button>
-              </div>
-
-              <div id="cashChangeBox" aria-live="polite" class="rounded-xl p-3 bg-slate-50 border border-slate-200 flex items-center justify-between">
-                <span id="cashChangeLabel" class="text-sm font-medium text-slate-600">เงินทอน</span>
-                <span id="cashChangeValue" class="text-2xl font-bold text-slate-800 tabular-nums">฿0.00</span>
-              </div>
-
-              <button
-                type="button"
-                id="confirmCashPayBtn"
-                class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed active:scale-[0.98] text-white text-base font-bold rounded-xl shadow-sm transition cursor-pointer"
-              >
-                ✅ ยืนยันรับเงินสด
-              </button>
+            <div id="filterDateWrap" class="hidden">
+              <input
+                type="date"
+                id="filterDateInput"
+                aria-label="เลือกวันที่จากปฏิทิน"
+                class="bg-[#faf8f4] border border-[#e7e1d5] rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-[#c89b46]"
+              />
             </div>
+
+            <div id="todayDateBadge" class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-xl bg-[#faf8f4] border border-[#e7e1d5] text-xs font-medium text-stone-600 tabular-nums whitespace-nowrap">
+              -
+            </div>
+
+            <button
+              id="syncBtn"
+              type="button"
+              class="px-3.5 py-1.5 bg-white hover:bg-amber-50/70 border border-[#c89b46] text-[#8a651e] rounded-xl text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
+            >
+              <span>🔄 ซิงค์ข้อมูล</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="max-w-[1400px] w-full mx-auto px-4 md:px-6 py-5 space-y-5 flex-1">
+        <!-- Missing API Banner -->
+        <div id="apiBanner" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-4 py-3 text-sm flex flex-wrap items-center justify-between gap-2">
+          <span id="apiBannerText">ยังไม่ได้เชื่อมต่อ Google Sheet API — ข้อมูลถูกบันทึกไว้ในเครื่องชั่วคราว</span>
+          <button id="bannerSettingsBtn" type="button" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-lg transition cursor-pointer">
+            ตั้งค่า API URL
+          </button>
+        </div>
+
+        <!-- 4 KPI Summary Cards Row -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="สรุปยอด">
+          <div class="card-surface rounded-2xl p-4 sm:p-5">
+            <div class="text-xs font-medium text-stone-500">ยอดขายรวม</div>
+            <div id="totalIncome" class="text-2xl sm:text-3xl font-bold text-stone-900 mt-1.5 tabular-nums truncate">฿0.00</div>
+            <div id="filterPeriodHint" class="text-[11px] text-emerald-700 font-medium mt-1.5">ข้อมูลวันนี้</div>
+          </div>
+
+          <div class="card-surface rounded-2xl p-4 sm:p-5">
+            <div class="text-xs font-medium text-stone-500">รายจ่ายรวมทั้งหมด</div>
+            <div id="totalExpense" class="text-2xl sm:text-3xl font-bold text-stone-900 mt-1.5 tabular-nums truncate">฿0.00</div>
+            <div id="expenseBreakdown" class="text-[11px] text-stone-500 mt-1.5 truncate">
+              ค่าน้ำ: <span id="totalWater">฿0.00</span> • ค่าไฟ: <span id="totalElectric">฿0.00</span> • อื่นๆ: <span id="totalOther">฿0.00</span>
+            </div>
+          </div>
+
+          <div class="card-surface kpi-net-accent rounded-2xl p-4 sm:p-5">
+            <div class="text-xs font-medium text-stone-500">ยอดคงเหลือสุทธิ</div>
+            <div id="netBalance" class="text-2xl sm:text-3xl font-bold text-[#5c161d] mt-1.5 tabular-nums truncate">฿0.00</div>
+            <div class="text-[11px] text-[#8a651e] font-medium mt-1.5">รายรับหักรายจ่าย</div>
+          </div>
+
+          <div class="card-surface rounded-2xl p-4 sm:p-5">
+            <div class="text-xs font-medium text-stone-500">จำนวนลูกค้า</div>
+            <div class="mt-1.5 flex items-baseline gap-1.5">
+              <span id="customerCount" class="text-2xl sm:text-3xl font-bold text-stone-900 tabular-nums">0</span>
+              <span class="text-sm font-medium text-stone-500">คน</span>
+            </div>
+            <div class="text-[11px] text-stone-400 mt-1.5">นับอัตโนมัติตามรายการรายรับ</div>
           </div>
         </section>
 
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
-          <div>
-            <div class="text-sm font-semibold text-slate-700">จำนวนลูกค้า</div>
-            <div class="text-xs text-slate-400">นับอัตโนมัติตามจำนวนรายการรายรับ</div>
-          </div>
-          <div id="customerCount" class="text-3xl font-bold text-slate-800 bg-slate-100 px-5 py-2 rounded-xl tabular-nums">0</div>
-        </div>
-
-        <div class="space-y-3">
-          <div class="text-sm font-semibold text-slate-700 px-1">บันทึกรายจ่าย</div>
-
-          <form id="waterForm" class="bg-sky-50/80 border border-sky-200 rounded-2xl p-4 shadow-sm">
-            <label for="waterInput" class="block text-sm font-semibold text-sky-800 mb-2">💧 ค่าน้ำ</label>
-            <div class="flex gap-2">
-              <input type="number" id="waterInput" min="0.01" step="any" inputmode="decimal" placeholder="จำนวนเงิน (บาท)" required
-                class="flex-1 bg-white border border-sky-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400" />
-              <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 active:scale-95 text-white text-sm font-medium rounded-xl transition cursor-pointer whitespace-nowrap">บันทึกค่าน้ำ</button>
-            </div>
-          </form>
-
-          <form id="electricForm" class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 shadow-sm">
-            <label for="electricInput" class="block text-sm font-semibold text-amber-800 mb-2">⚡ ค่าไฟ</label>
-            <div class="flex gap-2">
-              <input type="number" id="electricInput" min="0.01" step="any" inputmode="decimal" placeholder="จำนวนเงิน (บาท)" required
-                class="flex-1 bg-white border border-amber-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
-              <button type="submit" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white text-sm font-medium rounded-xl transition cursor-pointer whitespace-nowrap">บันทึกค่าไฟ</button>
-            </div>
-          </form>
-
-          <form id="otherForm" class="bg-rose-50/80 border border-rose-200 rounded-2xl p-4 shadow-sm">
-            <div class="text-sm font-semibold text-rose-800 mb-2">🧾 ค่าจ่ายอื่นๆ</div>
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <input type="text" id="otherTitleInput" placeholder="ชื่อรายการ (เช่น ค่าวัตถุดิบ)" maxlength="120" required
-                class="sm:col-span-6 bg-white border border-rose-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400" />
-              <input type="number" id="otherAmountInput" min="0.01" step="any" inputmode="decimal" placeholder="จำนวนเงิน" required
-                class="sm:col-span-3 bg-white border border-rose-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400" />
-              <button type="submit" class="sm:col-span-3 px-3 py-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-sm font-medium rounded-xl transition cursor-pointer">บันทึก</button>
-            </div>
-          </form>
-        </div>
-      </section>
-
-      <!-- Right Column: Summary & Table -->
-      <section class="lg:col-span-7 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="space-y-4">
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-emerald-200">
-              <div class="text-xs font-medium text-slate-500">ยอดขายรวม</div>
-              <div id="totalIncome" class="text-3xl font-bold text-emerald-600 mt-1 tabular-nums">฿0.00</div>
-            </div>
-
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+        <!-- Main Workspace Grid -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Left Column: POS Calculator + Inline Checkout + Expenses -->
+          <section class="lg:col-span-5 space-y-5">
+            <!-- Income / Calculator Card -->
+            <form id="incomeForm" class="card-surface rounded-2xl p-5 space-y-3.5">
               <div>
-                <label for="filterSelect" class="block text-xs font-medium text-slate-500 mb-1.5">ตัวกรองช่วงเวลา</label>
-                <select id="filterSelect"
-                  class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-400">
-                  <option value="today">วันนี้</option>
-                  <option value="month">เดือนนี้</option>
-                  <option value="all" selected>ทั้งหมด</option>
-                  <option value="date">📅 เลือกวันที่ (ปฏิทิน)</option>
-                </select>
+                <label for="incomeInput" class="block text-base font-bold text-stone-800">คิดเงิน / บันทึกรายรับ</label>
+                <p class="text-[11px] text-stone-400 mt-0.5">พิมพ์ 20+50+75 แล้วกด Enter = ราคารวม (กด Enter อีกครั้งเพื่อบันทึก)</p>
               </div>
 
-              <div id="filterDateWrap" class="hidden">
-                <label for="filterDateInput" class="block text-[11px] font-medium text-slate-500 mb-1">เลือกวันที่</label>
+              <div class="flex gap-2">
                 <input
-                  type="date"
-                  id="filterDateInput"
-                  class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                  type="text"
+                  id="incomeInput"
+                  inputmode="decimal"
+                  enterkeyhint="done"
+                  placeholder="0"
+                  autofocus
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-describedby="calcPreview"
+                  class="flex-1 min-w-0 text-3xl font-bold text-stone-800 bg-[#faf8f4] border border-[#e7e1d5] rounded-xl px-4 py-3 text-right focus:outline-none focus:ring-2 focus:ring-[#c89b46] tabular-nums"
                 />
+                <button
+                  type="button"
+                  id="addBillItemBtn"
+                  class="px-4 py-3 bg-[#faf8f4] hover:bg-stone-200/70 active:scale-95 text-[#5c161d] border border-[#e7e1d5] text-2xl font-bold rounded-xl transition cursor-pointer leading-none"
+                  title="ใส่เครื่องหมายบวก"
+                  aria-label="ใส่เครื่องหมายบวก"
+                >
+                  +
+                </button>
+              </div>
+
+              <div id="calcPreview" aria-live="polite" class="hidden -mt-1">
+                <div class="flex items-center justify-between text-xs bg-amber-50/80 border border-[#e2be73]/70 rounded-xl px-3 py-2">
+                  <span class="text-[#5c161d] font-medium">ราคารวม (กด Enter เพื่อสรุปยอด)</span>
+                  <div class="flex items-center gap-3">
+                    <strong id="calcPreviewTotal" class="text-base text-[#5c161d] tabular-nums">฿0.00</strong>
+                    <button type="button" id="clearBillBtn" class="text-stone-500 hover:text-rose-600 cursor-pointer font-medium">ล้าง</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  id="openQrBtn"
+                  class="py-2.5 px-2 bg-white hover:bg-slate-50 active:scale-95 text-stone-700 border border-[#e7e1d5] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition cursor-pointer flex items-center justify-center gap-1"
+                >
+                  <span>📱 QR โอน</span>
+                </button>
+                <button
+                  type="button"
+                  id="openCashBtn"
+                  class="py-2.5 px-2 bg-white hover:bg-slate-50 active:scale-95 text-stone-700 border border-[#e7e1d5] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition cursor-pointer flex items-center justify-center gap-1"
+                >
+                  <span>💵 ทอนเงิน</span>
+                </button>
+                <button
+                  type="submit"
+                  class="btn-brand-primary py-2.5 px-2 active:scale-95 text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition cursor-pointer whitespace-nowrap"
+                >
+                  บันทึกรายรับ
+                </button>
+              </div>
+            </form>
+
+            <!-- Inline Checkout Panel (No Popup) -->
+            <section id="checkoutPanel" class="hidden" aria-label="รับชำระเงิน">
+              <div class="card-surface rounded-2xl p-4 sm:p-5 border-2 border-[#c89b46]/70 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h2 class="text-base font-bold text-stone-800">รับชำระเงิน</h2>
+                    <p class="text-xs text-stone-500">ยอดที่ต้องชำระ (อัปเดตตามช่องคิดเงินอัตโนมัติ)</p>
+                  </div>
+                  <button
+                    type="button"
+                    id="closeCheckoutBtn"
+                    class="px-3 py-1.5 text-xs font-semibold text-stone-600 bg-[#f5f2eb] hover:bg-stone-200 hover:text-stone-800 rounded-lg transition cursor-pointer whitespace-nowrap"
+                  >
+                    ยกเลิก
+                  </button>
+                </div>
+
+                <div class="bg-[#faf8f4] border border-[#e7e1d5] rounded-2xl py-3 px-4 text-center" aria-live="polite">
+                  <div id="checkoutAmountDisplay" class="text-3xl font-bold text-[#5c161d] tabular-nums">฿0.00</div>
+                  <p id="checkoutEmptyNotice" class="hidden text-xs font-medium text-amber-700 mt-1">กรอกจำนวนเงินในช่อง "คิดเงิน / รายรับ" ด้านบนก่อน</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-1.5 bg-[#f5f2eb] p-1 rounded-xl">
+                  <button type="button" id="tabQrBtn" class="py-2 text-sm font-semibold rounded-lg transition cursor-pointer bg-white text-[#113566] shadow-sm">
+                    📱 PromptPay QR
+                  </button>
+                  <button type="button" id="tabCashBtn" class="py-2 text-sm font-semibold rounded-lg transition cursor-pointer text-stone-500 hover:text-stone-700">
+                    💵 เงินสด / ทอน
+                  </button>
+                </div>
+
+                <!-- QR Panel -->
+                <div id="qrPanel" class="space-y-3">
+                  <div id="qrMissingPrompt" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-center space-y-2">
+                    <p class="text-xs text-amber-900">ยังไม่ได้ตั้งค่าเลขพร้อมเพย์ของร้าน</p>
+                    <button type="button" id="goSettingsForQrBtn" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-lg cursor-pointer">
+                      ตั้งค่าเลขพร้อมเพย์
+                    </button>
+                  </div>
+
+                  <div id="qrCard" class="rounded-2xl overflow-hidden border border-[#e7e1d5] bg-white shadow-sm">
+                    <div class="bg-[#113566] text-white py-2.5 px-4 flex items-center justify-center gap-2">
+                      <span class="text-sm font-bold tracking-wide">PromptPay</span>
+                      <span class="text-[11px] bg-white/15 px-2 py-0.5 rounded-full">พร้อมเพย์</span>
+                    </div>
+                    <div class="p-4 flex flex-col items-center space-y-2">
+                      <canvas id="qrCanvas" width="220" height="220" class="w-[220px] h-[220px]"></canvas>
+                      <div id="qrShopName" class="text-sm font-semibold text-stone-800 hidden"></div>
+                      <div id="qrTargetDisplay" class="text-xs text-stone-500 tabular-nums"></div>
+                      <div id="qrAmountText" class="text-base font-bold text-[#113566] tabular-nums"></div>
+                    </div>
+                  </div>
+
+                  <p class="text-[11px] text-center text-stone-500">
+                    เมื่อมีแจ้งเตือนเงินเข้าจากแอปธนาคารแล้ว กดปุ่มยืนยันด้านล่าง
+                  </p>
+
+                  <button
+                    type="button"
+                    id="confirmQrPayBtn"
+                    class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 disabled:bg-stone-300 disabled:cursor-not-allowed active:scale-[0.98] text-white text-base font-bold rounded-xl shadow-sm transition cursor-pointer"
+                  >
+                    ✅ ยืนยันรับเงินโอน
+                  </button>
+                </div>
+
+                <!-- Cash Change Panel -->
+                <div id="cashPanel" class="hidden space-y-3">
+                  <div>
+                    <label for="cashReceivedInput" class="block text-xs font-medium text-stone-600 mb-1.5">รับเงินสดมา (บาท)</label>
+                    <input
+                      type="number"
+                      id="cashReceivedInput"
+                      min="0"
+                      step="any"
+                      inputmode="decimal"
+                      placeholder="กรอกจำนวนเงินที่ลูกค้าให้"
+                      class="w-full text-2xl font-bold text-stone-800 bg-[#faf8f4] border border-[#e7e1d5] rounded-xl px-4 py-2.5 text-right focus:outline-none focus:ring-2 focus:ring-[#c89b46] tabular-nums"
+                    />
+                  </div>
+
+                  <div class="grid grid-cols-4 gap-1.5">
+                    <button type="button" data-quick-cash="exact" class="py-1.5 text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg cursor-pointer">พอดี</button>
+                    <button type="button" data-quick-cash="100" class="py-1.5 text-xs font-semibold bg-[#f5f2eb] hover:bg-stone-200 text-stone-700 rounded-lg cursor-pointer">฿100</button>
+                    <button type="button" data-quick-cash="500" class="py-1.5 text-xs font-semibold bg-[#f5f2eb] hover:bg-stone-200 text-stone-700 rounded-lg cursor-pointer">฿500</button>
+                    <button type="button" data-quick-cash="1000" class="py-1.5 text-xs font-semibold bg-[#f5f2eb] hover:bg-stone-200 text-stone-700 rounded-lg cursor-pointer">฿1,000</button>
+                  </div>
+
+                  <div id="cashChangeBox" aria-live="polite" class="rounded-xl p-3 bg-[#faf8f4] border border-[#e7e1d5] flex items-center justify-between">
+                    <span id="cashChangeLabel" class="text-sm font-medium text-stone-600">เงินทอน</span>
+                    <span id="cashChangeValue" class="text-2xl font-bold text-stone-800 tabular-nums">฿0.00</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    id="confirmCashPayBtn"
+                    class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 disabled:bg-stone-300 disabled:cursor-not-allowed active:scale-[0.98] text-white text-base font-bold rounded-xl shadow-sm transition cursor-pointer"
+                  >
+                    ✅ ยืนยันรับเงินสด
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Combined Expense Card -->
+            <section id="expenseSection" class="card-surface rounded-2xl p-5 space-y-4">
+              <h2 class="text-base font-bold text-stone-800">บันทึกรายจ่าย</h2>
+
+              <form id="waterForm" class="space-y-1.5">
+                <label for="waterInput" class="block text-xs font-semibold text-stone-600">ค่าน้ำ</label>
+                <div class="flex gap-2">
+                  <input type="number" id="waterInput" min="0.01" step="any" inputmode="decimal" placeholder="จำนวนเงิน (บาท)" required
+                    class="flex-1 min-w-0 bg-[#faf8f4] border border-[#e7e1d5] rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400" />
+                  <button type="submit" class="px-4 py-2 bg-white hover:bg-sky-50 border border-sky-400 text-sky-700 active:scale-95 text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer whitespace-nowrap">
+                    💧 บันทึกค่าน้ำ
+                  </button>
+                </div>
+              </form>
+
+              <form id="electricForm" class="space-y-1.5">
+                <label for="electricInput" class="block text-xs font-semibold text-stone-600">ค่าไฟ</label>
+                <div class="flex gap-2">
+                  <input type="number" id="electricInput" min="0.01" step="any" inputmode="decimal" placeholder="จำนวนเงิน (บาท)" required
+                    class="flex-1 min-w-0 bg-[#faf8f4] border border-[#e7e1d5] rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89b46]" />
+                  <button type="submit" class="px-4 py-2 bg-white hover:bg-amber-50 border border-[#c89b46] text-[#8a651e] active:scale-95 text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer whitespace-nowrap">
+                    ⚡ บันทึกค่าไฟ
+                  </button>
+                </div>
+              </form>
+
+              <form id="otherForm" class="space-y-1.5">
+                <label for="otherTitleInput" class="block text-xs font-semibold text-stone-600">ค่าจ่ายอื่นๆ</label>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <input type="text" id="otherTitleInput" placeholder="ชื่อรายการ (เช่น ค่าวัตถุดิบ)" maxlength="120" required
+                    class="sm:col-span-6 bg-[#faf8f4] border border-[#e7e1d5] rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89b46]" />
+                  <input type="number" id="otherAmountInput" min="0.01" step="any" inputmode="decimal" placeholder="จำนวนเงิน" required
+                    class="sm:col-span-3 bg-[#faf8f4] border border-[#e7e1d5] rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89b46]" />
+                  <button type="submit" class="sm:col-span-3 btn-brand-primary px-3 py-2 active:scale-95 text-sm font-semibold rounded-xl transition cursor-pointer">
+                    บันทึก
+                  </button>
+                </div>
+              </form>
+            </section>
+          </section>
+
+          <!-- Right Column: Transaction History Table -->
+          <section id="historySection" class="lg:col-span-7">
+            <div class="card-surface rounded-2xl p-5">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                  <h2 class="text-base font-bold text-stone-800">ประวัติรายการ</h2>
+                  <span id="txCountLabel" class="text-xs font-semibold text-stone-600 bg-[#f5f2eb] border border-[#e7e1d5] px-2.5 py-0.5 rounded-full">0 รายการ</span>
+                </div>
+                <div class="relative w-full sm:w-56">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-xs pointer-events-none">🔍</span>
+                  <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="ค้นหารายการ..."
+                    class="w-full pl-8 pr-3 py-1.5 bg-[#faf8f4] border border-[#e7e1d5] rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#c89b46]"
+                  />
+                </div>
+              </div>
+
+              <div class="overflow-x-auto max-h-[540px] overflow-y-auto">
+                <table class="w-full text-sm text-left">
+                  <thead class="text-xs text-stone-500 border-b border-[#e7e1d5] bg-[#faf8f4] sticky top-0 z-10">
+                    <tr>
+                      <th class="py-2.5 px-2.5 rounded-l-lg">วันที่ / เวลา</th>
+                      <th class="py-2.5 px-2">หมวดหมู่</th>
+                      <th class="py-2.5 px-2">รายการ</th>
+                      <th class="py-2.5 px-2 text-right">จำนวนเงิน</th>
+                      <th class="py-2.5 px-2 text-center rounded-r-lg">จัดการ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="txTableBody" class="divide-y divide-stone-100">
+                    <tr><td colspan="5" class="py-8 text-center text-stone-400">กำลังโหลดข้อมูล...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div id="loadMoreWrap" class="hidden mt-4 text-center">
+                <button id="loadMoreBtn" type="button" class="px-4 py-1.5 text-xs font-semibold text-stone-700 bg-[#f5f2eb] hover:bg-stone-200 border border-[#e7e1d5] rounded-lg transition cursor-pointer">
+                  โหลดเพิ่มเติม
+                </button>
               </div>
             </div>
-
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-rose-200">
-              <div class="text-xs font-medium text-slate-500">รายจ่ายรวมทั้งหมด</div>
-              <div id="totalExpense" class="text-2xl font-bold text-rose-600 mt-1 tabular-nums">฿0.00</div>
-            </div>
-          </div>
-
-          <div class="space-y-4">
-            <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-sm">
-              <div class="text-xs font-medium text-slate-300">ยอดคงเหลือสุทธิ</div>
-              <div id="netBalance" class="text-3xl font-bold text-emerald-400 mt-1 tabular-nums">฿0.00</div>
-            </div>
-
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-200">
-              <div class="text-xs font-medium text-sky-700">💧 ค่าน้ำรวม</div>
-              <div id="totalWater" class="text-2xl font-bold text-sky-600 mt-1 tabular-nums">฿0.00</div>
-            </div>
-
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200">
-              <div class="text-xs font-medium text-amber-700">⚡ ค่าไฟรวม</div>
-              <div id="totalElectric" class="text-2xl font-bold text-amber-600 mt-1 tabular-nums">฿0.00</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-semibold text-slate-700">ประวัติรายการ</h2>
-            <span id="txCountLabel" class="text-xs text-slate-400">0 รายการ</span>
-          </div>
-          <div class="overflow-x-auto max-h-96 overflow-y-auto">
-            <table class="w-full text-sm text-left">
-              <thead class="text-xs text-slate-500 border-b border-slate-200 sticky top-0 bg-white z-10">
-                <tr>
-                  <th class="py-2 pr-2">วันที่/เวลา</th>
-                  <th class="py-2 px-2">หมวดหมู่</th>
-                  <th class="py-2 px-2">รายการ</th>
-                  <th class="py-2 px-2 text-right">จำนวนเงิน</th>
-                  <th class="py-2 pl-2 text-center">ลบ</th>
-                </tr>
-              </thead>
-              <tbody id="txTableBody" class="divide-y divide-slate-100">
-                <tr><td colspan="5" class="py-6 text-center text-slate-400">กำลังโหลดข้อมูล...</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div id="loadMoreWrap" class="hidden mt-3 text-center">
-            <button id="loadMoreBtn" type="button" class="px-4 py-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer">
-              โหลดเพิ่มเติม
-            </button>
-          </div>
-        </div>
-      </section>
-    </main>
+          </section>
+        </main>
+      </div>
+    </div>
   </div>
 
   <!-- Settings Modal -->
-  <dialog id="settingsDialog" class="rounded-2xl shadow-xl border border-slate-200 p-0 w-[min(92vw,32rem)] backdrop:bg-slate-900/40">
+  <dialog id="settingsDialog" class="rounded-2xl shadow-xl border border-[#e7e1d5] p-0 w-[min(92vw,32rem)] backdrop:bg-slate-900/40">
     <form id="settingsForm" method="dialog" class="p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-slate-800">ตั้งค่าร้านค้า &amp; การเชื่อมต่อ</h2>
-        <button type="button" id="closeSettingsBtn" class="text-slate-400 hover:text-slate-700 text-lg px-2 cursor-pointer" aria-label="ปิด">✕</button>
+        <h2 class="text-base font-bold text-[#5c161d]">ตั้งค่าร้านค้า &amp; การเชื่อมต่อ</h2>
+        <button type="button" id="closeSettingsBtn" class="text-stone-400 hover:text-stone-700 text-lg px-2 cursor-pointer" aria-label="ปิด">✕</button>
       </div>
 
-      <div class="space-y-3 border-b border-slate-100 pb-4">
-        <div class="text-xs font-bold text-slate-700">PromptPay QR รับโอนเงิน</div>
+      <div class="space-y-3 border-b border-stone-100 pb-4">
+        <div class="text-xs font-bold text-stone-700">PromptPay QR รับโอนเงิน</div>
         <div>
-          <label for="promptPayInput" class="block text-xs font-medium text-slate-600 mb-1">เบอร์พร้อมเพย์ / เลขบัตรประชาชน / Tax ID</label>
+          <label for="promptPayInput" class="block text-xs font-medium text-stone-600 mb-1">เบอร์พร้อมเพย์ / เลขบัตรประชาชน / Tax ID</label>
           <input
             type="text"
             id="promptPayInput"
             inputmode="numeric"
             placeholder="เช่น 0812345678 หรือ 1234567890123"
-            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+            class="w-full bg-[#faf8f4] border border-[#e7e1d5] rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89b46]"
           />
-          <p class="text-[11px] text-slate-400 mt-1">เก็บไว้ในเครื่องนี้เท่านั้น ใช้สร้าง QR Code ฝังยอดเงินอัตโนมัติ</p>
+          <p class="text-[11px] text-stone-400 mt-1">เก็บไว้ในเครื่องนี้เท่านั้น ใช้สร้าง QR Code ฝังยอดเงินอัตโนมัติ</p>
         </div>
         <div>
-          <label for="shopNameInput" class="block text-xs font-medium text-slate-600 mb-1">ชื่อร้านค้า (แสดงใต้ QR, ไม่บังคับ)</label>
+          <label for="shopNameInput" class="block text-xs font-medium text-stone-600 mb-1">ชื่อร้านค้า (แสดงใต้ QR, ไม่บังคับ)</label>
           <input
             type="text"
             id="shopNameInput"
             maxlength="80"
-            placeholder="เช่น ร้านครัวคุณแม่"
-            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+            placeholder="บุญเจริญพาณิชย์"
+            class="w-full bg-[#faf8f4] border border-[#e7e1d5] rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89b46]"
           />
         </div>
-        <div class="bg-slate-50 rounded-xl p-3 space-y-2">
+        <div class="bg-[#faf8f4] border border-[#e7e1d5] rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-700">เสียงแจ้งเตือนเมื่อกดยืนยันรับเงิน</span>
-            <button type="button" id="testSoundBtn" class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-[11px] font-medium hover:bg-slate-100 cursor-pointer">
+            <span class="text-xs font-medium text-stone-700">เสียงแจ้งเตือนเมื่อกดยืนยันรับเงิน</span>
+            <button type="button" id="testSoundBtn" class="px-2.5 py-1 bg-white border border-[#e7e1d5] rounded-lg text-[11px] font-medium hover:bg-stone-100 cursor-pointer">
               🔊 ทดสอบเสียง
             </button>
           </div>
-          <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
-            <input type="checkbox" id="chimeToggle" class="accent-emerald-600 rounded" />
+          <label class="flex items-center gap-2 text-xs text-stone-600 cursor-pointer">
+            <input type="checkbox" id="chimeToggle" class="accent-[#5c161d] rounded" />
             <span>เล่นเสียง "ติ๊ง-ต่อง"</span>
           </label>
-          <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
-            <input type="checkbox" id="voiceToggle" class="accent-emerald-600 rounded" />
+          <label class="flex items-center gap-2 text-xs text-stone-600 cursor-pointer">
+            <input type="checkbox" id="voiceToggle" class="accent-[#5c161d] rounded" />
             <span>อ่านยอดเงินเป็นเสียงภาษาไทย (เช่น "ได้รับเงินโอน 120 บาท")</span>
           </label>
         </div>
       </div>
 
       <div>
-        <label for="apiUrlInput" class="block text-xs font-medium text-slate-600 mb-1.5">Google Apps Script Web App URL (ลงท้ายด้วย /exec)</label>
+        <label for="apiUrlInput" class="block text-xs font-medium text-stone-600 mb-1.5">Google Apps Script Web App URL (ลงท้ายด้วย /exec)</label>
         <input
           type="url"
           id="apiUrlInput"
           placeholder="https://script.google.com/macros/s/.../exec"
-          class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+          class="w-full bg-[#faf8f4] border border-[#e7e1d5] rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c89b46]"
         />
-        <p class="text-[11px] text-slate-400 mt-1.5">
+        <p class="text-[11px] text-stone-400 mt-1.5">
           ใช้ URL หลังจากอัปเดต <code>apps-script/Code.gs</code> และ Deploy เป็น Web App (Anyone) แล้ว หรือกำหนดผ่าน env <code>VITE_GAS_API_URL</code> บน Vercel
         </p>
       </div>
-      <div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-600 flex items-center justify-between">
+      <div class="bg-[#faf8f4] border border-[#e7e1d5] rounded-xl p-3 text-xs text-stone-600 flex items-center justify-between">
         <span>รายการค้างส่ง (ออฟไลน์): <strong id="queueCountText">0</strong></span>
-        <button type="button" id="flushQueueBtn" class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 cursor-pointer">ส่งคิวทันที</button>
+        <button type="button" id="flushQueueBtn" class="px-2.5 py-1 bg-white border border-[#e7e1d5] rounded-lg hover:bg-stone-100 cursor-pointer">ส่งคิวทันที</button>
       </div>
       <div class="flex justify-end gap-2 pt-1">
-        <button type="button" id="resetApiBtn" class="px-3 py-2 text-xs text-slate-500 hover:text-rose-600 rounded-xl cursor-pointer">ล้างค่า API ที่เก็บไว้</button>
-        <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl cursor-pointer">บันทึกและซิงค์</button>
+        <button type="button" id="resetApiBtn" class="px-3 py-2 text-xs text-stone-500 hover:text-rose-600 rounded-xl cursor-pointer">ล้างค่า API ที่เก็บไว้</button>
+        <button type="submit" class="btn-brand-primary px-4 py-2 text-sm font-semibold rounded-xl cursor-pointer">บันทึกและซิงค์</button>
       </div>
     </form>
   </dialog>

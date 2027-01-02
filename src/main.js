@@ -81,10 +81,18 @@ const el = {
   filterSelect: document.getElementById('filterSelect'),
   filterDateWrap: document.getElementById('filterDateWrap'),
   filterDateInput: document.getElementById('filterDateInput'),
+  filterPeriodHint: document.getElementById('filterPeriodHint'),
+  todayDateBadge: document.getElementById('todayDateBadge'),
+  searchInput: document.getElementById('searchInput'),
+  appSidebar: document.getElementById('appSidebar'),
+  sidebarBackdrop: document.getElementById('sidebarBackdrop'),
+  mobileMenuBtn: document.getElementById('mobileMenuBtn'),
+  closeSidebarBtn: document.getElementById('closeSidebarBtn'),
   customerCount: document.getElementById('customerCount'),
   totalIncome: document.getElementById('totalIncome'),
   totalWater: document.getElementById('totalWater'),
   totalElectric: document.getElementById('totalElectric'),
+  totalOther: document.getElementById('totalOther'),
   totalExpense: document.getElementById('totalExpense'),
   netBalance: document.getElementById('netBalance'),
   txCountLabel: document.getElementById('txCountLabel'),
@@ -187,11 +195,11 @@ function loadLocalState() {
 function updateSyncStatus(text, state = 'ok') {
   el.syncStatus.textContent = text;
   if (state === 'busy') {
-    el.syncStatus.className = 'text-xs text-amber-600 font-medium';
+    el.syncStatus.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full mt-0.5';
   } else if (state === 'error') {
-    el.syncStatus.className = 'text-xs text-rose-600 font-medium';
+    el.syncStatus.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full mt-0.5';
   } else {
-    el.syncStatus.className = 'text-xs text-emerald-600';
+    el.syncStatus.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-full mt-0.5';
   }
 }
 
@@ -207,7 +215,7 @@ function showBanner(text) {
 function showToast(msg, isError = false) {
   el.toast.textContent = msg;
   el.toast.className = `fixed top-4 right-4 z-50 px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium ${
-    isError ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white'
+    isError ? 'bg-rose-600 text-white' : 'bg-[#5c161d] text-white border border-[#c89b46]/50'
   }`;
   el.toast.classList.remove('hidden');
   if (toastTimer) clearTimeout(toastTimer);
@@ -221,8 +229,28 @@ function focusIncome() {
 function getBadgeClass(cat) {
   if (cat === 'ยอดขาย') return 'bg-emerald-100 text-emerald-700';
   if (cat === 'ค่าน้ำ') return 'bg-sky-100 text-sky-700';
-  if (cat === 'ค่าไฟ') return 'bg-amber-100 text-amber-700';
+  if (cat === 'ค่าไฟ') return 'bg-amber-100 text-amber-800';
   return 'bg-rose-100 text-rose-700';
+}
+
+function getFilterPeriodHint(filter) {
+  if (filter === 'today') return 'ข้อมูลวันนี้';
+  if (filter === 'month') return 'ข้อมูลเดือนนี้';
+  if (filter === 'date' && el.filterDateInput.value) return `วันที่ ${el.filterDateInput.value}`;
+  return 'ข้อมูลทั้งหมด';
+}
+
+function updateTodayDateBadge() {
+  if (!el.todayDateBadge) return;
+  try {
+    el.todayDateBadge.textContent = new Date().toLocaleDateString('th-TH', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  } catch {
+    el.todayDateBadge.textContent = getLocalDayKey();
+  }
 }
 
 function syncFilterDateVisibility() {
@@ -236,22 +264,34 @@ function syncFilterDateVisibility() {
 
 function renderAll() {
   const filter = el.filterSelect.value;
-  const list = filterTransactions(allTransactions, filter, new Date(), {
+  const periodList = filterTransactions(allTransactions, filter, new Date(), {
     date: el.filterDateInput.value,
   });
-  const summary = summarizeTransactions(list);
+  const summary = summarizeTransactions(periodList);
 
   el.totalIncome.textContent = formatMoney(summary.income);
   el.customerCount.textContent = summary.customers.toLocaleString('th-TH');
   el.totalWater.textContent = formatMoney(summary.water);
   el.totalElectric.textContent = formatMoney(summary.electric);
+  if (el.totalOther) el.totalOther.textContent = formatMoney(summary.other);
   el.totalExpense.textContent = formatMoney(summary.totalExpense);
   el.netBalance.textContent = formatMoney(summary.netBalance);
+  if (el.filterPeriodHint) el.filterPeriodHint.textContent = getFilterPeriodHint(filter);
+
+  const query = (el.searchInput?.value || '').trim().toLowerCase();
+  const list = query
+    ? periodList.filter((t) => {
+        const hay = `${t?.date ?? ''} ${t?.category ?? ''} ${t?.title ?? ''} ${t?.amount ?? ''}`.toLowerCase();
+        return hay.includes(query);
+      })
+    : periodList;
+
   el.txCountLabel.textContent = `${list.length.toLocaleString('th-TH')} รายการ`;
 
   if (list.length === 0) {
-    el.txTableBody.innerHTML =
-      '<tr><td colspan="5" class="py-6 text-center text-slate-400">ยังไม่มีรายการในช่วงเวลานี้</td></tr>';
+    el.txTableBody.innerHTML = query
+      ? '<tr><td colspan="5" class="py-8 text-center text-stone-400">ไม่พบรายการที่ค้นหา</td></tr>'
+      : '<tr><td colspan="5" class="py-8 text-center text-stone-400">ยังไม่มีรายการในช่วงเวลานี้</td></tr>';
     el.loadMoreWrap.classList.add('hidden');
     return;
   }
@@ -271,19 +311,19 @@ function renderAll() {
       : '';
 
     rows.push(`
-      <tr class="hover:bg-slate-50">
-        <td class="py-2.5 pr-2 text-xs text-slate-500 whitespace-nowrap tabular-nums">${safeDate}${pendingTag}</td>
+      <tr class="hover:bg-[#faf8f4] transition-colors">
+        <td class="py-2.5 px-2.5 text-xs text-stone-500 whitespace-nowrap tabular-nums">${safeDate}${pendingTag}</td>
         <td class="py-2.5 px-2 whitespace-nowrap">
           <span class="px-2 py-0.5 rounded-full text-xs font-medium ${badgeClass}">${safeCat}</span>
         </td>
-        <td class="py-2.5 px-2 text-slate-700">${safeTitle}</td>
+        <td class="py-2.5 px-2 text-stone-700">${safeTitle}</td>
         <td class="py-2.5 px-2 text-right font-semibold whitespace-nowrap tabular-nums ${
           isInc ? 'text-emerald-600' : 'text-rose-600'
         }">
           ${isInc ? '+' : '-'}${formatMoney(t.amount)}
         </td>
-        <td class="py-2.5 pl-2 text-center">
-          <button type="button" data-delete-id="${safeId}" class="text-slate-400 hover:text-rose-600 text-xs px-2 py-1 rounded cursor-pointer">ลบ</button>
+        <td class="py-2.5 px-2 text-center whitespace-nowrap">
+          <button type="button" data-delete-id="${safeId}" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 text-xs font-medium px-2 py-1 rounded-lg transition cursor-pointer">🗑 ลบ</button>
         </td>
       </tr>
     `);
@@ -999,6 +1039,51 @@ function bindEvents() {
     syncFromServer(true);
   });
 
+  el.searchInput?.addEventListener('input', () => {
+    visibleLimit = PAGE_SIZE;
+    renderAll();
+  });
+
+  const openSidebar = () => {
+    el.appSidebar?.classList.remove('-translate-x-full');
+    el.sidebarBackdrop?.classList.remove('hidden');
+  };
+  const closeSidebar = () => {
+    el.appSidebar?.classList.add('-translate-x-full');
+    el.sidebarBackdrop?.classList.add('hidden');
+  };
+  el.mobileMenuBtn?.addEventListener('click', openSidebar);
+  el.closeSidebarBtn?.addEventListener('click', closeSidebar);
+  el.sidebarBackdrop?.addEventListener('click', closeSidebar);
+
+  const navButtons = document.querySelectorAll('[data-nav]');
+  const setActiveNav = (activeKey) => {
+    navButtons.forEach((btn) => {
+      const isMatch = btn.getAttribute('data-nav') === activeKey;
+      btn.className = isMatch
+        ? 'nav-item-active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition cursor-pointer text-left'
+        : 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-white/80 hover:text-white hover:bg-white/10 font-medium transition cursor-pointer text-left';
+    });
+  };
+  navButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-nav');
+      setActiveNav(target);
+      closeSidebar();
+      if (target === 'overview') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (target === 'income') {
+        el.incomeForm?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(focusIncome, 150);
+      } else if (target === 'expense') {
+        document.getElementById('expenseSection')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => el.waterInput?.focus(), 150);
+      } else if (target === 'history') {
+        document.getElementById('historySection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
   window.addEventListener('online', () => {
     showToast('กลับมาออนไลน์แล้ว กำลังซิงค์ข้อมูล...');
     flushQueue();
@@ -1021,6 +1106,9 @@ function registerServiceWorker() {
 
 function init() {
   loadLocalState();
+  el.filterSelect.value = 'today';
+  syncFilterDateVisibility();
+  updateTodayDateBadge();
   bindEvents();
   renderAll();
   focusIncome();

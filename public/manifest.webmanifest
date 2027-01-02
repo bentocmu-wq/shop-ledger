@@ -1,15 +1,15 @@
 {
-  "name": "ระบบบันทึกรายรับ-รายจ่ายร้านค้า",
-  "short_name": "รายรับ-รายจ่าย",
-  "description": "ระบบบันทึกรายรับ-รายจ่ายร้านค้า ความเร็วสูง รองรับทำงานออฟไลน์และซิงค์ Google Sheet",
+  "name": "บุญเจริญพาณิชย์ — ระบบบันทึกรายรับ-รายจ่าย",
+  "short_name": "บุญเจริญพาณิชย์",
+  "description": "ระบบบริหารจัดการร้านค้า บันทึกรายรับ-รายจ่าย ความเร็วสูง รองรับทำงานออฟไลน์และซิงค์ Google Sheet",
   "lang": "th",
   "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f1f5f9",
-  "theme_color": "#059669",
+  "background_color": "#f5f2eb",
+  "theme_color": "#5c161d",
   "icons": [
     {
       "src": "/icon-192.png",
