@@ -142,24 +142,12 @@ export function filterTransactions(list, filter = 'all', now = new Date(), optio
   const todayKey = getLocalDayKey(now);
   const monthKey = getLocalMonthKey(now);
   const targetDate = String(options?.date ?? '').trim();
-  let startDate = String(options?.startDate ?? '').trim();
-  let endDate = String(options?.endDate ?? '').trim();
-
-  if (filter === 'range' && startDate && endDate && startDate > endDate) {
-    [startDate, endDate] = [endDate, startDate];
-  }
 
   return list.filter((tx) => {
     const dayKey = normalizeDatePrefix(tx?.date);
     if (filter === 'today') return dayKey === todayKey;
     if (filter === 'month') return dayKey.startsWith(monthKey);
     if (filter === 'date') return targetDate ? dayKey === targetDate : true;
-    if (filter === 'range') {
-      if (!startDate && !endDate) return true;
-      if (startDate && dayKey < startDate) return false;
-      if (endDate && dayKey > endDate) return false;
-      return true;
-    }
     return true;
   });
 }

@@ -81,9 +81,6 @@ const el = {
   filterSelect: document.getElementById('filterSelect'),
   filterDateWrap: document.getElementById('filterDateWrap'),
   filterDateInput: document.getElementById('filterDateInput'),
-  filterRangeWrap: document.getElementById('filterRangeWrap'),
-  filterStartDate: document.getElementById('filterStartDate'),
-  filterEndDate: document.getElementById('filterEndDate'),
   customerCount: document.getElementById('customerCount'),
   totalIncome: document.getElementById('totalIncome'),
   totalWater: document.getElementById('totalWater'),
@@ -231,14 +228,9 @@ function getBadgeClass(cat) {
 function syncFilterDateVisibility() {
   const filter = el.filterSelect.value;
   el.filterDateWrap.classList.toggle('hidden', filter !== 'date');
-  el.filterRangeWrap.classList.toggle('hidden', filter !== 'range');
 
-  const today = getLocalDayKey();
   if (filter === 'date' && !el.filterDateInput.value) {
-    el.filterDateInput.value = today;
-  } else if (filter === 'range') {
-    if (!el.filterStartDate.value) el.filterStartDate.value = today;
-    if (!el.filterEndDate.value) el.filterEndDate.value = today;
+    el.filterDateInput.value = getLocalDayKey();
   }
 }
 
@@ -246,8 +238,6 @@ function renderAll() {
   const filter = el.filterSelect.value;
   const list = filterTransactions(allTransactions, filter, new Date(), {
     date: el.filterDateInput.value,
-    startDate: el.filterStartDate.value,
-    endDate: el.filterEndDate.value,
   });
   const summary = summarizeTransactions(list);
 
@@ -915,13 +905,10 @@ function bindEvents() {
     renderAll();
   });
 
-  const handleDateFilterChange = () => {
+  el.filterDateInput.addEventListener('change', () => {
     visibleLimit = PAGE_SIZE;
     renderAll();
-  };
-  el.filterDateInput.addEventListener('change', handleDateFilterChange);
-  el.filterStartDate.addEventListener('change', handleDateFilterChange);
-  el.filterEndDate.addEventListener('change', handleDateFilterChange);
+  });
 
   el.loadMoreBtn.addEventListener('click', () => {
     visibleLimit += PAGE_SIZE;

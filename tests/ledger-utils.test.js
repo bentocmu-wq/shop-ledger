@@ -69,18 +69,6 @@ test('filterTransactions uses local day/month keys instead of UTC toISOString', 
     filterTransactions(list, 'date', localNow, { date: '2027-01-02' }).map((t) => t.id),
     ['2']
   );
-  assert.deepEqual(
-    filterTransactions(list, 'range', localNow, { startDate: '2026-12-31', endDate: '2027-01-02' }).map((t) => t.id),
-    ['2', '3']
-  );
-  assert.deepEqual(
-    filterTransactions(list, 'range', localNow, { startDate: '2027-01-02', endDate: '2026-12-31' }).map((t) => t.id),
-    ['2', '3']
-  );
-  assert.deepEqual(
-    filterTransactions(list, 'range', localNow, { startDate: '2027-01-10', endDate: '' }).map((t) => t.id),
-    ['1']
-  );
 });
 
 test('nowLocalDateStr formats YYYY-MM-DD HH:mm:ss cleanly', () => {
