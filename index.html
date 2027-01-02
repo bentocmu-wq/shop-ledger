@@ -269,14 +269,48 @@
               <div id="totalIncome" class="text-3xl font-bold text-emerald-600 mt-1 tabular-nums">฿0.00</div>
             </div>
 
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-              <label for="filterSelect" class="block text-xs font-medium text-slate-500 mb-1.5">ตัวกรองช่วงเวลา</label>
-              <select id="filterSelect"
-                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-400">
-                <option value="today">วันนี้</option>
-                <option value="month">เดือนนี้</option>
-                <option value="all" selected>ทั้งหมด</option>
-              </select>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+              <div>
+                <label for="filterSelect" class="block text-xs font-medium text-slate-500 mb-1.5">ตัวกรองช่วงเวลา</label>
+                <select id="filterSelect"
+                  class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                  <option value="today">วันนี้</option>
+                  <option value="month">เดือนนี้</option>
+                  <option value="all" selected>ทั้งหมด</option>
+                  <option value="date">📅 เลือกวันที่ (ปฏิทิน)</option>
+                  <option value="range">🗓️ ช่วงวันที่ (ตั้งแต่–ถึง)</option>
+                </select>
+              </div>
+
+              <div id="filterDateWrap" class="hidden">
+                <label for="filterDateInput" class="block text-[11px] font-medium text-slate-500 mb-1">เลือกวันที่</label>
+                <input
+                  type="date"
+                  id="filterDateInput"
+                  class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                />
+              </div>
+
+              <div id="filterRangeWrap" class="hidden space-y-2">
+                <div class="grid grid-cols-1 gap-2">
+                  <div>
+                    <label for="filterStartDate" class="block text-[11px] font-medium text-slate-500 mb-1">ตั้งแต่วันที่</label>
+                    <input
+                      type="date"
+                      id="filterStartDate"
+                      class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                    />
+                  </div>
+                  <div>
+                    <label for="filterEndDate" class="block text-[11px] font-medium text-slate-500 mb-1">ถึงวันที่</label>
+                    <input
+                      type="date"
+                      id="filterEndDate"
+                      class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-rose-200">
